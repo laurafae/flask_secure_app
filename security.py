@@ -1,7 +1,9 @@
 import secrets
 import hmac
 import re
-from flask import session, request, abort
+from flask import session, request, abort, redirect, url_for, flash
+import time
+from functools import wraps
 
 def generate_csrf_token():
     if "_csrf_token" not in session:
@@ -36,3 +38,46 @@ def validate_registration(username, email, password, conferma_password):
             errors.append("Le password non coincidono.")
 
         return errors
+
+login_attempts = {}
+
+def is_rate_limited(ip):
+    now = time.time()
+    attempts = login_attempts.get(ip, [])
+    valid = [t for t in attempts if now - t < 60]
+    login_attempts[ip] = valid
+    return len(valid) >= 3
+
+def record_attempt(ip):
+    login_attempts.setdefault(ip, []).append(time.time())
+
+# spiegazione:
+#1. is_rate_limited(ip):
+# 	• Prende l'ora attuale (now = time.time()).
+# 	• Recupera la lista dei tentativi per quell'IP (attempts = login_attempts.get(ip, [])).
+# 	• Filtra la lista tenendo solo i tentativi avvenuti negli ultimi 60 secondi (valid = [t for t in attempts if now - t < 60]) e aggiorna login_attempts[ip] = valid.
+# 	• Restituisce True se len(valid) >= 3, altrimenti False.
+# 2. record_attempt(ip):
+# Aggiunge time.time() alla lista login_attempts.setdefault(ip, [])
+
+def login_required(view):
+    @wraps(view)
+    def wrapped_view(**kwargs):
+        if "user_id" not in session:
+            flash("Devi effettuare il login", "warning")
+            return redirect(url_for("auth.login"))
+        else:
+            return view(**kwargs)
+    return wrapped_view
+
+def admin_required(view):
+    @wraps(view)
+    def wrapped_view(**kwargs):
+        if "user_id" not in session:
+            flash("Devi effettuare il login", "Warning")
+            return redirect(url_for("auth.login"))
+        elif session.get("role") != "admin":
+            abort(403)
+        else:
+            return view(**kwargs)
+    return wrapped_view

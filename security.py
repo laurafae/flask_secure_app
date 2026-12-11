@@ -5,6 +5,8 @@ from flask import session, request, abort, redirect, url_for, flash
 import time
 from functools import wraps
 
+#GENERARE E VALIDARE TOKEN CSRF PER LA SICUREZZA:
+
 def generate_csrf_token():
     if "_csrf_token" not in session:
         session["_csrf_token"] = secrets.token_hex(32)
@@ -17,8 +19,9 @@ def validate_csrf_token():
         abort(403)
 
 
+#CONFIGURARE E VALIDARE LA REGISTRAZIONE:
 
-def validate_registration(username, email, password, conferma_password):
+def validate_registration(username, email, password, confirm_password):
         errors = []
 
         if len(username) < 3 or not re.match(r"^[a-zA-Z0-9 ]+$", username):
@@ -34,10 +37,12 @@ def validate_registration(username, email, password, conferma_password):
                 errors.append("La password contiene caratteri non consentiti (', \", --, ;).")
                 break
 
-        if password != conferma_password:
+        if password != confirm_password:
             errors.append("Le password non coincidono.")
 
         return errors
+
+# LIMITARE I TENTATIVI DI LOGIN
 
 login_attempts = {}
 
@@ -51,7 +56,7 @@ def is_rate_limited(ip):
 def record_attempt(ip):
     login_attempts.setdefault(ip, []).append(time.time())
 
-# spiegazione:
+# --> spiegazione delle due funzioni sopra:
 #1. is_rate_limited(ip):
 # 	• Prende l'ora attuale (now = time.time()).
 # 	• Recupera la lista dei tentativi per quell'IP (attempts = login_attempts.get(ip, [])).
@@ -59,6 +64,8 @@ def record_attempt(ip):
 # 	• Restituisce True se len(valid) >= 3, altrimenti False.
 # 2. record_attempt(ip):
 # Aggiunge time.time() alla lista login_attempts.setdefault(ip, [])
+
+#IMPOSTARE MESSAGGI DI AVVISO DI LOGIN PER UTENTI E ADMIN ATTRAVERSO DECORATORI CHE AVVOLGONO LE RISPETTIVE FUNZIONI:
 
 def login_required(view):
     @wraps(view)

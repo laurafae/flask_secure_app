@@ -13,7 +13,7 @@ def index():
 def profile():
     conn, cur = get_db()
     cur.execute("""
-    SELECT users.id, users.username, users.created_at, roles.name FROM users JOIN roles ON users.roles_id = roles.id WHERE user_id = ?""",(session["user_id"],))
+    SELECT users.id, users.username, users.email, users.created_at, roles.name FROM users JOIN roles ON users.role_id = roles.id WHERE users.id = ?""",(session["user_id"],))
     user = cur.fetchone()
     conn.close()
     return render_template("profile.html", user=user)

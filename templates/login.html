@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="POST" action="{{ url_for('auth.login') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="text" name="identifier" value="{{ identifier or '' }}"> <label>Username o Email</label>
+<input type="password" name="password"> <label>Password</label>
+<button type="submit">Accedi</button>
+</form>
+{% endblock %}

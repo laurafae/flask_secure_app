@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+{% block content %}
+<form method="POST" action="{{ url_for('auth.registra') }}">
+<input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+<input type="text" name="username" value="{{ username or '' }}"> <label>Username</label>
+<input type="text" name="email" value="{{ email or '' }}"> <label>Email</label>
+<input type="password" name="password"> <label>Password</label>
+<input type="password" name="confirm_password"> <label>Confirm Password</label>
+<button type="submit">Registrati</button>
+</form>
+{% endblock %}

@@ -44,3 +44,25 @@ def edit_user(user_id):
 
     flash("Profilo aggiornato con successo!", "success")
     return redirect(url_for("main.profile"))
+
+
+@main_bp.route("/users/<int:user_id>/delete", methods=["POST"])
+@login_required
+def delete_user(user_id):
+    validate_csrf_token()
+    if session["user_id"] != user_id and session.get("role") != "admin":
+        abort(403)
+
+    conn, cur = get_db()
+
+    cur.execute("""DELETE FROM users WHERE id = ?""", (user_id,))
+    conn.commit()
+    conn.close()
+
+    if session["user_id"] == user_id:
+        session.clear()
+        flash("Profilo eliminato con successo!", "success")
+        return redirect(url_for("main.index"))
+
+    flash("Account eliminato con successo!", "success")
+    return redirect(url_for("admin.dashboard"))

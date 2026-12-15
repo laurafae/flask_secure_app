@@ -1,1 +1,18 @@
 <a href="{{ url_for('main.index') }}">Home</a>
+
+{% if session.get('user_id') %}
+    <a href="{{ url_for('main.profile') }}">Profilo</a>
+
+    {% if session.get('role') == 'admin' %}
+        <a href="{{ url_for('admin.dashboard') }}">Admin Dashboard</a>
+    {% endif %}
+
+    <form action="{{url_for('auth.logout')}}" method="POST" style="display: inline;">
+        <input type="hidden" name="csrf_token" value="{{csrf_token()}}">
+        <button type="submit">Logout</button>
+    </form>
+
+{% else %}
+    <a href="{{ url_for('auth.login') }}">Login</a>
+        <a href="{{ url_for('auth.registra') }}">Registrati</a>
+{% endif %}
